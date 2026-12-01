@@ -1,0 +1,7 @@
+int repetir(int n) {
+    return repetir(n + 1);
+}
+int main() {
+    imprimir(repetir(0));
+    return 0;
+}

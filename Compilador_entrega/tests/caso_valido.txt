@@ -1,0 +1,32 @@
+// Promedio de tres notas usando una función, if, while y for.
+float promedio(float a, float b, float c) {
+    float suma = a + b + c;
+    return suma / 3.0;
+}
+
+int factorial(int n) {
+    if (n <= 1) {
+        return 1;
+    } else {
+        return n * factorial(n - 1);
+    }
+}
+
+int main() {
+    int i = 0;
+    int total = 0;
+    for (int j = 0; j < 3; j = j + 1) {
+        total = total + (j + 7);
+    }
+    while (i > 0) {
+        i = i - 1;
+    }
+    if (total > 0) {
+        imprimir("Promedio de notas:");
+        imprimir(promedio(8, 9, 10));
+        imprimir(factorial(5));
+    } else {
+        imprimir("Sin notas");
+    }
+    return 0;
+}

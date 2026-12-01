@@ -1,0 +1,7 @@
+int main() {
+    int numerador = 10;
+    int denominador = 0;
+    int resultado = numerador / denominador;
+    imprimir(resultado);
+    return 0;
+}

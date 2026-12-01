@@ -1,0 +1,29 @@
+int main() {
+    int a;
+    int n;
+    float y;
+    n = a + 2;
+    {
+        float a;
+        y = a + 2.5;
+    }
+    {
+        int z;
+    }
+    z = 1;
+    int q;
+    int q;
+    float f;
+    int m;
+    m = f;
+    int k;
+    k = (w + 1) * 2;
+    int x;
+    int x;
+    y_no_declarada = 1;
+    {
+        float t;
+    }
+    x = t;
+    return 0;
+}
