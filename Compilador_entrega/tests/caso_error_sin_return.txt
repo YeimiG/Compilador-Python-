@@ -1,0 +1,7 @@
+int obtener() {
+    int valor = 12;
+}
+int main() {
+    imprimir(obtener());
+    return 0;
+}

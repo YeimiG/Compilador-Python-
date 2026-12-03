@@ -6,19 +6,10 @@ __err_stack_msg: .asciiz "[ERROR DE EJECUCION] Desbordamiento de pila: mas de 10
 .align 3
 dbl1: .double 3.0
 __noret_promedio: .asciiz "[ERROR DE EJECUCION] La funcion 'promedio' termino sin retornar un valor"
-.align 3
-dbl2: .double 8.5
-.align 3
-dbl3: .double 9.0
-.align 3
-dbl4: .double 7.5
-str1: .asciiz "Promedio:"
-.align 3
-dbl5: .double 6.0
-str2: .asciiz "Estado: Aprobado"
-str3: .asciiz "Estado: Reprobado"
-str4: .asciiz "Iteraciones while:"
-str5: .asciiz "Suma for:"
+__noret_factorial: .asciiz "[ERROR DE EJECUCION] La funcion 'factorial' termino sin retornar un valor"
+str1: .asciiz "Promedio de notas:"
+str2: .asciiz "Sin notas"
+__noret_main: .asciiz "[ERROR DE EJECUCION] La funcion 'main' termino sin retornar un valor"
 
 .text
 .globl main
@@ -72,72 +63,181 @@ f_promedio_ret:
     lw $ra, 4($sp)
     addi $sp, $sp, 8
     jr $ra
-f_main:
+f_factorial:
     addi $sp, $sp, -8
     sw $ra, 4($sp)
     sw $fp, 0($sp)
     move $fp, $sp
-    addi $sp, $sp, -112
+    addi $sp, $sp, -32
     lw $t0, __depth
     addi $t0, $t0, 1
     sw $t0, __depth
     li $t1, 1000
     bgt $t0, $t1, __err_stack
-    la $t9, dbl2
-    l.d $f0, 0($t9)
-    s.d $f0, -8($fp)
-    la $t9, dbl3
-    l.d $f0, 0($t9)
-    s.d $f0, -16($fp)
-    la $t9, dbl4
-    l.d $f0, 0($t9)
-    s.d $f0, -24($fp)
+    lw $t0, 8($fp)
+    li $t1, 1
+    sle $t2, $t0, $t1
+    sw $t2, -8($fp)
+    lw $t0, -8($fp)
+    beq $t0, $zero, L1
+    li $v0, 1
+    j f_factorial_ret
+    j L2
+L1:
+    lw $t0, 8($fp)
+    li $t1, 1
+    subu $t2, $t0, $t1
+    sw $t2, -16($fp)
     addi $sp, $sp, -8
-    l.d $f0, -8($fp)
-    s.d $f0, 0($sp)
+    lw $t0, -16($fp)
+    sw $t0, 0($sp)
+    jal f_factorial
+    addi $sp, $sp, 8
+    sw $v0, -24($fp)
+    lw $t0, 8($fp)
+    lw $t1, -24($fp)
+    mul $t2, $t0, $t1
+    sw $t2, -32($fp)
+    lw $v0, -32($fp)
+    j f_factorial_ret
+L2:
+    la $a0, __noret_factorial
+    j __error
+f_factorial_ret:
+    lw $t0, __depth
+    addi $t0, $t0, -1
+    sw $t0, __depth
+    move $sp, $fp
+    lw $fp, 0($sp)
+    lw $ra, 4($sp)
+    addi $sp, $sp, 8
+    jr $ra
+f_main:
     addi $sp, $sp, -8
-    l.d $f0, -16($fp)
-    s.d $f0, 0($sp)
-    addi $sp, $sp, -8
-    l.d $f0, -24($fp)
-    s.d $f0, 0($sp)
-    jal f_promedio
-    addi $sp, $sp, 24
-    s.d $f0, -40($fp)
-    l.d $f0, -40($fp)
-    s.d $f0, -32($fp)
+    sw $ra, 4($sp)
+    sw $fp, 0($sp)
+    move $fp, $sp
+    addi $sp, $sp, -120
+    lw $t0, __depth
+    addi $t0, $t0, 1
+    sw $t0, __depth
+    li $t1, 1000
+    bgt $t0, $t1, __err_stack
+    li $t0, 0
+    sw $t0, -8($fp)
+    li $t0, 0
+    sw $t0, -16($fp)
+    li $t0, 0
+    sw $t0, -24($fp)
+L3:
+    lw $t0, -24($fp)
+    li $t1, 3
+    slt $t2, $t0, $t1
+    sw $t2, -32($fp)
+    lw $t0, -32($fp)
+    beq $t0, $zero, L4
+    lw $t0, -24($fp)
+    li $t1, 7
+    addu $t2, $t0, $t1
+    sw $t2, -40($fp)
+    lw $t0, -16($fp)
+    lw $t1, -40($fp)
+    addu $t2, $t0, $t1
+    sw $t2, -48($fp)
+    lw $t0, -48($fp)
+    sw $t0, -16($fp)
+L5:
+    lw $t0, -24($fp)
+    li $t1, 1
+    addu $t2, $t0, $t1
+    sw $t2, -56($fp)
+    lw $t0, -56($fp)
+    sw $t0, -24($fp)
+    j L3
+L4:
+L6:
+    lw $t0, -8($fp)
+    li $t1, 0
+    slt $t2, $t1, $t0
+    sw $t2, -64($fp)
+    lw $t0, -64($fp)
+    beq $t0, $zero, L7
+    lw $t0, -8($fp)
+    li $t1, 1
+    subu $t2, $t0, $t1
+    sw $t2, -72($fp)
+    lw $t0, -72($fp)
+    sw $t0, -8($fp)
+    j L6
+L7:
+    lw $t0, -16($fp)
+    li $t1, 0
+    slt $t2, $t1, $t0
+    sw $t2, -80($fp)
+    lw $t0, -80($fp)
+    beq $t0, $zero, L8
     addi $sp, $sp, -8
     la $t0, str1
     sw $t0, 0($sp)
-    addi $sp, $sp, -8
-    l.d $f0, -32($fp)
-    s.d $f0, 0($sp)
-    lw $a0, 8($sp)
+    lw $a0, 0($sp)
     li $v0, 4
     syscall
-    li $a0, 32
+    li $a0, 10
     li $v0, 11
     syscall
+    addi $sp, $sp, 8
+    li $t0, 8
+    mtc1 $t0, $f0
+    cvt.d.w $f0, $f0
+    s.d $f0, -88($fp)
+    li $t0, 9
+    mtc1 $t0, $f0
+    cvt.d.w $f0, $f0
+    s.d $f0, -96($fp)
+    li $t0, 10
+    mtc1 $t0, $f0
+    cvt.d.w $f0, $f0
+    s.d $f0, -104($fp)
+    addi $sp, $sp, -8
+    l.d $f0, -88($fp)
+    s.d $f0, 0($sp)
+    addi $sp, $sp, -8
+    l.d $f0, -96($fp)
+    s.d $f0, 0($sp)
+    addi $sp, $sp, -8
+    l.d $f0, -104($fp)
+    s.d $f0, 0($sp)
+    jal f_promedio
+    addi $sp, $sp, 24
+    s.d $f0, -112($fp)
+    addi $sp, $sp, -8
+    l.d $f0, -112($fp)
+    s.d $f0, 0($sp)
     l.d $f12, 0($sp)
     li $v0, 3
     syscall
     li $a0, 10
     li $v0, 11
     syscall
-    addi $sp, $sp, 16
-    l.d $f0, -32($fp)
-    la $t9, dbl5
-    l.d $f2, 0($t9)
-    c.le.d $f2, $f0
-    li $t2, 0
-    bc1t cmp_true1
-    j cmp_end2
-cmp_true1:
-    li $t2, 1
-cmp_end2:
-    sw $t2, -48($fp)
-    lw $t0, -48($fp)
-    beq $t0, $zero, L1
+    addi $sp, $sp, 8
+    addi $sp, $sp, -8
+    li $t0, 5
+    sw $t0, 0($sp)
+    jal f_factorial
+    addi $sp, $sp, 8
+    sw $v0, -120($fp)
+    addi $sp, $sp, -8
+    lw $t0, -120($fp)
+    sw $t0, 0($sp)
+    lw $a0, 0($sp)
+    li $v0, 1
+    syscall
+    li $a0, 10
+    li $v0, 11
+    syscall
+    addi $sp, $sp, 8
+    j L9
+L8:
     addi $sp, $sp, -8
     la $t0, str2
     sw $t0, 0($sp)
@@ -148,100 +248,11 @@ cmp_end2:
     li $v0, 11
     syscall
     addi $sp, $sp, 8
-    j L2
-L1:
-    addi $sp, $sp, -8
-    la $t0, str3
-    sw $t0, 0($sp)
-    lw $a0, 0($sp)
-    li $v0, 4
-    syscall
-    li $a0, 10
-    li $v0, 11
-    syscall
-    addi $sp, $sp, 8
-L2:
-    li $t0, 0
-    sw $t0, -56($fp)
-L3:
-    lw $t0, -56($fp)
-    li $t1, 3
-    slt $t2, $t0, $t1
-    sw $t2, -64($fp)
-    lw $t0, -64($fp)
-    beq $t0, $zero, L4
-    lw $t0, -56($fp)
-    li $t1, 1
-    addu $t2, $t0, $t1
-    sw $t2, -72($fp)
-    lw $t0, -72($fp)
-    sw $t0, -56($fp)
-    j L3
-L4:
-    addi $sp, $sp, -8
-    la $t0, str4
-    sw $t0, 0($sp)
-    addi $sp, $sp, -8
-    lw $t0, -56($fp)
-    sw $t0, 0($sp)
-    lw $a0, 8($sp)
-    li $v0, 4
-    syscall
-    li $a0, 32
-    li $v0, 11
-    syscall
-    lw $a0, 0($sp)
-    li $v0, 1
-    syscall
-    li $a0, 10
-    li $v0, 11
-    syscall
-    addi $sp, $sp, 16
-    li $t0, 0
-    sw $t0, -80($fp)
-    li $t0, 1
-    sw $t0, -88($fp)
-L5:
-    lw $t0, -88($fp)
-    li $t1, 3
-    sle $t2, $t0, $t1
-    sw $t2, -96($fp)
-    lw $t0, -96($fp)
-    beq $t0, $zero, L6
-    lw $t0, -80($fp)
-    lw $t1, -88($fp)
-    addu $t2, $t0, $t1
-    sw $t2, -104($fp)
-    lw $t0, -104($fp)
-    sw $t0, -80($fp)
-L7:
-    lw $t0, -88($fp)
-    li $t1, 1
-    addu $t2, $t0, $t1
-    sw $t2, -112($fp)
-    lw $t0, -112($fp)
-    sw $t0, -88($fp)
-    j L5
-L6:
-    addi $sp, $sp, -8
-    la $t0, str5
-    sw $t0, 0($sp)
-    addi $sp, $sp, -8
-    lw $t0, -80($fp)
-    sw $t0, 0($sp)
-    lw $a0, 8($sp)
-    li $v0, 4
-    syscall
-    li $a0, 32
-    li $v0, 11
-    syscall
-    lw $a0, 0($sp)
-    li $v0, 1
-    syscall
-    li $a0, 10
-    li $v0, 11
-    syscall
-    addi $sp, $sp, 16
+L9:
+    li $v0, 0
+    j f_main_ret
+    la $a0, __noret_main
+    j __error
 f_main_ret:
     lw $t0, __depth
     addi $t0, $t0, -1
